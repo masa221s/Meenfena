@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة مين فينا</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --secondary-color: #f0abfc;
+            --accent-color: #f59e0b;
+            --light-color: #f8fafc;
+            --dark-color: #1e293b;
+            --night-bg: #0f172a;
+            --night-card: #1e293b;
+            --day-bg: #f1f5f9;
+            --day-card: #ffffff;
+            --text-dark: #1e293b;
+            --text-light: #f8fafc;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --border-radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Amiri', sans-serif;
+        }
+
+        body {
+            background-color: var(--day-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        body.night-mode {
+            background-color: var(--night-bg);
+            color: var(--text-light);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* شريط التنقل العلوي */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            color: var(--primary-color);
+            font-size: 28px;
+            animation: pulse 2s infinite;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: var(--primary-color);
+            transition: var(--transition);
+            padding: 8px;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background-color: rgba(124, 58, 237, 0.1);
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--primary-color);
+            transition: var(--transition);
+            padding: 8px;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-btn:hover {
+            background-color: rgba(124, 58, 237, 0.1);
+        }
+
+        /* القائمة المنبثقة */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: none;
+            justify-content: flex-start;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .menu-content {
+            background-color: var(--day-card);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+            margin-top: 70px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            animation: slideIn 0.3s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        body.night-mode .menu-content {
+            background-color: var(--night-card);
+        }
+
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .menu-header h2 {
+            font-size: 22px;
+            color: var(--primary-color);
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .menu-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(124, 58, 237, 0.1);
+        }
+
+        .menu-section h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-section p {
+            line-height: 1.8;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .designer-info {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            background: linear-gradient(45deg, rgba(124, 58, 237, 0.05), rgba(240, 171, 252, 0.05));
+            border-radius: var(--border-radius);
+            border-right: 4px solid var(--primary-color);
+        }
+
+        body.night-mode .designer-info {
+            background: linear-gradient(45deg, rgba(124, 58, 237, 0.1), rgba(240, 171, 252, 0.1));
+        }
+
+        .designer-name {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .designer-message {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--text-dark);
+        }
+
+        body.night-mode .designer-message {
+            color: var(--text-light);
+        }
+
+        /* الشاشات الرئيسية */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* شاشة إدخال الأسماء */
+        .input-container {
+            background-color: var(--day-card);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        body.night-mode .input-container {
+            background-color: var(--night-card);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-container h2 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-align: center;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .input-container h2 i {
+            animation: bounce 2s infinite;
+        }
+
+        .player-inputs {
+            margin-bottom: 30px;
+        }
+
+        .player-input-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .player-icon {
+            color: var(--primary-color);
+            font-size: 20px;
+        }
+
+        .player-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        body.night-mode .player-input {
+            background-color: #334155;
+            border-color: #475569;
+            color: var(--text-light);
+        }
+
+        .player-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .add-player-btn, .remove-player-btn {
+            background-color: var(--secondary-color);
+            color: var(--text-dark);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-player-btn {
+            background-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .add-player-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .remove-player-btn:hover {
+            background-color: #fca5a5;
+        }
+
+        .instructions {
+            background-color: rgba(124, 58, 237, 0.05);
+            border-right: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        body.night-mode .instructions {
+            background-color: rgba(124, 58, 237, 0.1);
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 18px 40px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+        }
+
+        .start-btn:active {
+            transform: translateY(0);
+        }
+
+        /* شاشة عرض السؤال فقط */
+        .question-display-screen {
+            width: 100%;
+        }
+
+        .question-display-container {
+            background-color: var(--day-card);
+            border-radius: var(--border-radius);
+            padding: 60px 40px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.night-mode .question-display-container {
+            background-color: var(--night-card);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-display-decoration {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, var(--primary-color), transparent);
+            border-bottom-left-radius: 100%;
+            opacity: 0.2;
+        }
+
+        .question-display-counter {
+            font-size: 20px;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+            padding: 10px 25px;
+            background-color: rgba(245, 158, 11, 0.1);
+            border-radius: 50px;
+            border: 2px dashed var(--accent-color);
+        }
+
+        .question-display-text {
+            font-size: 42px;
+            margin-bottom: 40px;
+            color: var(--primary-color);
+            line-height: 1.4;
+            position: relative;
+            z-index: 1;
+            padding: 0 20px;
+            font-weight: 700;
+        }
+
+        .next-to-vote-btn {
+            background: linear-gradient(45deg, var(--accent-color), #fbbf24);
+            color: var(--text-dark);
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 20px 50px;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
+            margin-top: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .next-to-vote-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        /* شاشة التصويت */
+        .voting-screen {
+            width: 100%;
+        }
+
+        .voting-container {
+            background-color: var(--day-card);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.night-mode .voting-container {
+            background-color: var(--night-card);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .voting-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--accent-color), transparent);
+            border-bottom-right-radius: 100%;
+            opacity: 0.2;
+        }
+
+        .current-question-text {
+            font-size: 26px;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            line-height: 1.4;
+            padding: 20px;
+            background-color: rgba(124, 58, 237, 0.05);
+            border-radius: var(--border-radius);
+            border-right: 4px solid var(--primary-color);
+        }
+
+        .player-turn {
+            font-size: 22px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(245, 158, 11, 0.1);
+            border-radius: var(--border-radius);
+            border: 3px dashed var(--accent-color);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        .voting-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .player-option {
+            background-color: var(--light-color);
+            border: 2px solid #e2e8f0;
+            border-radius: var(--border-radius);
+            padding: 25px 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.night-mode .player-option {
+            background-color: #334155;
+            border-color: #475569;
+        }
+
+        .player-option:hover:not(.disabled) {
+            transform: translateY(-8px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.2);
+        }
+
+        .player-option.selected {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+        }
+
+        .player-option.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #e5e7eb;
+            color: #9ca3af;
+        }
+
+        body.night-mode .player-option.disabled {
+            background-color: #475569;
+            color: #94a3b8;
+        }
+
+        .vote-btn {
+            background: linear-gradient(45deg, var(--accent-color), #fbbf24);
+            color: var(--text-dark);
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 20px 50px;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .vote-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .vote-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* شاشة النتائج */
+        .results-container {
+            background-color: var(--day-card);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        body.night-mode .results-container {
+            background-color: var(--night-card);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .results-title {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .results-list {
+            width: 100%;
+            margin-bottom: 40px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            margin-bottom: 20px;
+            background-color: rgba(124, 58, 237, 0.05);
+            border-radius: var(--border-radius);
+            border-right: 5px solid var(--primary-color);
+            transition: var(--transition);
+        }
+
+        body.night-mode .result-item {
+            background-color: rgba(124, 58, 237, 0.1);
+        }
+
+        .result-item.winner {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-right-color: var(--accent-color);
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.2);
+        }
+
+        .player-name {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .votes-count {
+            font-size: 22px;
+            color: var(--primary-color);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .winner .votes-count {
+            color: var(--accent-color);
+        }
+
+        .next-btn {
+            background: linear-gradient(45deg, var(--success-color), #34d399);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 20px 50px;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* مؤشر التحميل */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.9);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 8px solid transparent;
+            border-top-color: var(--primary-color);
+            border-bottom-color: var(--secondary-color);
+            animation: spin 1.5s linear infinite;
+            margin-bottom: 30px;
+        }
+
+        .loader-text {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientShift 3s infinite;
+        }
+
+        /* الرسوم المتحركة */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* تصميم متجاوب */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .input-container, .question-display-container, .voting-container, .results-container {
+                padding: 25px;
+            }
+            
+            .question-display-text {
+                font-size: 32px;
+            }
+            
+            .question-display-container {
+                min-height: 350px;
+                padding: 40px 20px;
+            }
+            
+            .voting-options {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .player-input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .player-input {
+                width: 100%;
+            }
+            
+            .add-player-btn, .remove-player-btn {
+                align-self: center;
+                margin-top: 5px;
+            }
+            
+            .logo h1 {
+                font-size: 20px;
+            }
+            
+            .menu-content {
+                width: 95%;
+                padding: 25px;
+                margin-top: 60px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .question-display-text {
+                font-size: 26px;
+            }
+            
+            .voting-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-title {
+                font-size: 26px;
+            }
+            
+            .player-name {
+                font-size: 20px;
+            }
+            
+            .menu-content {
+                width: 100%;
+                padding: 20px;
+                margin-top: 50px;
+                border-radius: 0;
+                height: 100vh;
+                max-height: 100vh;
+            }
+            
+            .question-display-counter, .player-turn {
+                font-size: 18px;
+            }
+            
+            .next-to-vote-btn, .vote-btn, .next-btn {
+                padding: 18px 30px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body class="day-mode">
+    <!-- مؤشر التحميل -->
+    <div class="loader-overlay" id="loader">
+        <div class="loader"></div>
+        <div class="loader-text">جاري التحميل...</div>
+    </div>
+
+    <!-- القائمة المنبثقة -->
+    <div class="menu-overlay" id="menuOverlay">
+        <div class="menu-content">
+            <div class="menu-header">
+                <h2><i class="fas fa-info-circle"></i> معلومات اللعبة</h2>
+                <button class="close-menu" id="closeMenu"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div class="menu-section">
+                <h3><i class="fas fa-gamepad"></i> طريقة اللعب</h3>
+                <p>1. أدخل أسماء جميع اللاعبين في الشاشة الأولى.</p>
+                <p>2. اضغط على زر "ابدأ اللعبة" للانتقال إلى سؤال عشوائي.</p>
+                <p>3. سيعرض السؤال أولاً على شاشة منفصلة.</p>
+                <p>4. اضغط على زر "الانتقال للتصويت" للبدء بالتصويت.</p>
+                <p>5. كل لاعب يصوت بشكل سري على الشخص المناسب للسؤال الحالي (لا يمكن التصويت لنفسه).</p>
+                <p>6. بعد انتهاء جميع اللاعبين من التصويت، تظهر النتائج.</p>
+                <p>7. اضغط على زر "السؤال التالي" للانتقال إلى السؤال التالي.</p>
+                <p>8. تستمر اللعبة حتى تنتهي جميع الأسئلة.</p>
+            </div>
+            
+            <div class="menu-section">
+                <h3><i class="fas fa-lightbulb"></i> ملاحظات</h3>
+                <p>• كل لاعب يصوت بشكل سري ولا يرى أصوات الآخرين.</p>
+                <p>• الأسئلة تظهر بشكل عشوائي في كل مرة تلعبون فيها.</p>
+                <p>• لا يتم حفظ أي بيانات أو نتائج بعد انتهاء اللعبة.</p>
+                <p>• يمكنك تبديل الوضع الليلي والنهاري باستخدام زر القمر/الشمس.</p>
+                <p>• لا يمكن للاعب التصويت لنفسه، يجب أن يختار لاعباً آخر.</p>
+            </div>
+            
+            <div class="designer-info">
+                <p class="designer-name"><i class="fas fa-heart"></i> ماسة المحاسنة</p>
+                <p class="designer-message">مصممة هذه اللعبة، صممت هذه اللعبة كجزء من سلسلة ألعاب عائلية، أتمنى أن تنال إعجابكم ♡</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- شريط التنقل العلوي -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-users logo-icon"></i>
+                <h1>لعبة مين فينا</h1>
+            </div>
+            
+            <div class="header-controls">
+                <button class="theme-toggle" id="themeToggle" title="تبديل الوضع الليلي/النهاري">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="menu-btn" id="menuBtn" title="فتح القائمة">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- شاشة إدخال الأسماء -->
+        <div class="screen active" id="nameInputScreen">
+            <div class="input-container">
+                <h2><i class="fas fa-user-plus"></i> أدخل أسماء اللاعبين</h2>
+                
+                <div class="instructions">
+                    <p><i class="fas fa-lightbulb"></i> أدخل أسماء جميع اللاعبين الذين سيشاركون في اللعبة. يجب أن يكون عدد اللاعبين من 3 إلى 10 لاعبين.</p>
+                </div>
+                
+                <div class="player-inputs" id="playerInputs">
+                    <!-- سيتم إضافة حقول الإدخال ديناميكياً -->
+                </div>
+                
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <button class="add-player-btn" id="addPlayerBtn" title="إضافة لاعب جديد">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                
+                <button class="start-btn" id="startGameBtn">
+                    <i class="fas fa-play-circle"></i> ابدأ اللعبة
+                </button>
+            </div>
+        </div>
+
+        <!-- شاشة عرض السؤال فقط -->
+        <div class="screen" id="questionDisplayScreen">
+            <div class="question-display-screen">
+                <div class="question-display-container">
+                    <div class="question-display-decoration"></div>
+                    <div class="question-display-counter" id="displayQuestionCounter">السؤال 1 من 40</div>
+                    <h2 class="question-display-text" id="displayQuestionText">مين أمتع واحد فينا؟</h2>
+                    <button class="next-to-vote-btn" id="nextToVoteBtn">
+                        <i class="fas fa-arrow-circle-right"></i> الانتقال للتصويت
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة التصويت -->
+        <div class="screen" id="votingScreen">
+            <div class="voting-screen">
+                <div class="voting-container">
+                    <div class="voting-decoration"></div>
+                    <div class="current-question-text" id="currentQuestionText">مين أمتع واحد فينا؟</div>
+                    
+                    <div class="player-turn" id="playerTurn">دور <span id="currentPlayerName">محمد</span> للتصويت</div>
+                    
+                    <div class="voting-options" id="votingOptions">
+                        <!-- سيتم إضافة خيارات اللاعبين ديناميكياً -->
+                    </div>
+                    
+                    <button class="vote-btn" id="voteBtn" disabled>
+                        <i class="fas fa-vote-yea"></i> تصويت
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة النتائج -->
+        <div class="screen" id="resultsScreen">
+            <div class="results-container">
+                <h2 class="results-title"><i class="fas fa-chart-bar"></i> نتائج التصويت</h2>
+                
+                <div class="results-list" id="resultsList">
+                    <!-- سيتم إضافة النتائج ديناميكياً -->
+                </div>
+                
+                <button class="next-btn" id="nextQuestionBtn">
+                    <i class="fas fa-arrow-right"></i> السؤال التالي
+                </button>
+            </div>
+        </div>
+
+        <!-- التذييل (بدون اسم المصممة) -->
+        <footer>
+            <p>© 2023 لعبة "مين فينا" | جميع الحقوق محفوظة</p>
+        </footer>
+    </div>
+
+    <script>
+        // بيانات اللعبة - أسئلة أكثر من 29 سؤال
+        const gameData = {
+            questions: [
+     "مين أمتع واحد فينا؟",
+"مين أكثر واحد يضحك على كل شي؟",
+"مين أكثر واحد بنام بأي مكان؟",
+"مين أكثر واحد بطيء بكل شيء؟",
+"مين أكثر واحد ينسى؟",
+"مين أكثر واحد بحب الأكل؟",
+"مين أكثر واحد بيصور أكل قبل ما يأكله؟",
+"مين أكثر واحد صوته عالي؟",
+"مين أكثر واحد بضحك بالوقت الغلط؟",
+"مين أذكى واحد فينا؟",
+"مين أهدى واحد؟",
+"مين أكثر واحد طيب؟",
+"مين أكثر واحد حساس؟",
+"مين أكثر واحد يعتمد عليه؟",
+"مين أكثر واحد صبور؟",
+"مين أكثر واحد منظم؟",
+"مين أكثر واحد فوضوي؟",
+"مين أكثر واحد اجتماعي؟",
+"مين أكثر واحد انطوائي؟",
+"مين أقوى شخصية؟",
+"مين أكثر واحد واثق بنفسه؟",
+"مين أكثر واحد شجاع؟",
+"مين أكثر واحد قيادي؟",
+"مين أكثر واحد عنيد؟",
+"مين أكثر واحد صريح؟",
+"مين أكثر واحد بيدافع عن رأيه؟",
+"مين أكثر واحد يتحمل ضغط؟",
+"مين لو دخل منافسة يفوز؟",
+"مين أكثر واحد يتأخر على المواعيد؟",
+"مين أكثر واحد يستخدم الموبايل؟",
+"مين أكثر واحد يحب السهر؟",
+"مين أكثر واحد يصحى بكير؟",
+"مين أكثر واحد يشرب قهوة؟",
+"مين أكثر واحد يتفرج مسلسلات؟",
+"مين أكثر واحد يعيد نفس الأشياء؟",
+"مين أكثر واحد يضيع أغراضه؟",
+"مين أكثر واحد ما برد عالمسجات؟",
+"مين أكثر واحد يكتم مشاعره؟",
+"مين أكثر واحد يبين قوي؟",
+"مين أكثر واحد يفهم الناس؟",
+"مين أكثر واحد يعطي نصايح؟",
+"مين أكثر واحد يتأثر بالكلام؟",
+"مين أكثر واحد يسامح؟",
+"مين أكثر واحد يشيل بخاطره؟",
+"مين أكثر واحد صادق؟",
+"مين أكثر واحد يحس بالذنب بسرعة؟",
+"مين أكثر واحد قلبه أبيض؟",
+"مين أكثر واحد اجتماعي؟",
+"مين أكثر واحد يساعد بالبيت؟",
+"مين أكثر واحد يتشكى؟",
+"مين أكثر واحد يضحكنا؟",
+"مين أكثر واحد ما بعرف يسلك؟",
+"مين أكثر واحد يهتم بالتفاصيل؟",
+"مين أكثر واحد كريم؟",
+"مين أكثر واحد يكذب كذبة بيضا؟",
+"مين أكثر واحد يبالغ؟",
+"مين أكثر واحد جميل شكلًا؟",
+"مين أكثر واحد يحب يكون محور الاهتمام؟",
+"مين أكثر واحد ما يتحمل النقد؟",
+"مين أكثر واحد سريع الغضب؟",
+"مين أكثر واحد يرجع يعتذر؟",
+"مين أكثر واحد يحب الدراما؟",
+"مين أكثر واحد يكتم أسرار؟",
+"مين أكثر واحد ملهم؟",
+"مين أكثر واحد طموح؟",
+"مين أكثر واحد يحب يتعلم؟",
+"مين أكثر واحد مبدع؟",
+"مين أكثر واحد متفائل؟",
+"مين أكثر واحد عنده ذوق؟",
+"مين أكثر واحد يرفع معنوياتنا؟",
+"مين أكثر واحد نعتمد عليه وقت الزنقة؟",
+"مين أكثر واحد يحب الخير للكل؟",
+"مين روح المجموعة؟",
+"مين أكثر واحد نحب نطلع معه؟",
+"مين أكثر واحد نثق فيه؟",
+"مين أكثر واحد نضحك معه؟",
+"مين أكثر واحد يعرف أسرارك؟",
+"مين أكثر واحد يشبهنا؟",
+"مين أكثر واحد مختلف؟",
+"مين أكثر واحد مميز؟",
+"مين أكثر واحد يحب القعدة بالبيت؟",
+"مين أكثر واحد يحب التغيير؟",
+"مين أكثر واحد يحب الروتين؟",
+"مين أكثر واحد يحب السفر؟",
+"مين أكثر واحد وجوده يفرق؟",
+            ],
+            players: [],
+            currentQuestionIndex: 0,
+            currentPlayerIndex: 0,
+            votes: {},
+            shuffledQuestions: []
+        };
+
+        // عناصر DOM
+        const elements = {
+            // الشاشات
+            nameInputScreen: document.getElementById('nameInputScreen'),
+            questionDisplayScreen: document.getElementById('questionDisplayScreen'),
+            votingScreen: document.getElementById('votingScreen'),
+            resultsScreen: document.getElementById('resultsScreen'),
+            
+            // إدخال الأسماء
+            playerInputs: document.getElementById('playerInputs'),
+            addPlayerBtn: document.getElementById('addPlayerBtn'),
+            startGameBtn: document.getElementById('startGameBtn'),
+            
+            // شاشة عرض السؤال
+            displayQuestionCounter: document.getElementById('displayQuestionCounter'),
+            displayQuestionText: document.getElementById('displayQuestionText'),
+            nextToVoteBtn: document.getElementById('nextToVoteBtn'),
+            
+            // شاشة التصويت
+            currentQuestionText: document.getElementById('currentQuestionText'),
+            playerTurn: document.getElementById('playerTurn'),
+            currentPlayerName: document.getElementById('currentPlayerName'),
+            votingOptions: document.getElementById('votingOptions'),
+            voteBtn: document.getElementById('voteBtn'),
+            
+            // شاشة النتائج
+            resultsList: document.getElementById('resultsList'),
+            nextQuestionBtn: document.getElementById('nextQuestionBtn'),
+            
+            // التحكم
+            themeToggle: document.getElementById('themeToggle'),
+            menuBtn: document.getElementById('menuBtn'),
+            menuOverlay: document.getElementById('menuOverlay'),
+            closeMenu: document.getElementById('closeMenu'),
+            loader: document.getElementById('loader')
+        };
+
+        // تهيئة اللعبة
+        function initGame() {
+            // إضافة حقول إدخال اللاعبين الأساسية
+            addPlayerInput();
+            addPlayerInput();
+            addPlayerInput();
+            
+            // خلط الأسئلة عشوائياً
+            shuffleQuestions();
+            
+            // إضافة مستمعي الأحداث
+            setupEventListeners();
+            
+            // تهيئة الوضع الليلي/النهاري
+            const savedTheme = localStorage.getItem('theme') || 'day-mode';
+            document.body.classList.add(savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        // خلط الأسئلة عشوائياً
+        function shuffleQuestions() {
+            gameData.shuffledQuestions = [...gameData.questions];
+            for (let i = gameData.shuffledQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameData.shuffledQuestions[i], gameData.shuffledQuestions[j]] = [gameData.shuffledQuestions[j], gameData.shuffledQuestions[i]];
+            }
+        }
+
+        // إضافة حقول إدخال اللاعبين
+        function addPlayerInput(value = '') {
+            const playerCount = document.querySelectorAll('.player-input-group').length;
+            
+            if (playerCount >= 10) {
+                alert('الحد الأقصى هو 10 لاعبين');
+                return;
+            }
+            
+            const inputGroup = document.createElement('div');
+            inputGroup.className = 'player-input-group';
+            inputGroup.innerHTML = `
+                <i class="fas fa-user player-icon"></i>
+                <input type="text" class="player-input" placeholder="اسم اللاعب ${playerCount + 1}" value="${value}">
+                ${playerCount > 2 ? '<button class="remove-player-btn" type="button"><i class="fas fa-times"></i></button>' : ''}
+            `;
+            
+            elements.playerInputs.appendChild(inputGroup);
+            
+            // إضافة مستمع حدث لحذف اللاعب
+            const removeBtn = inputGroup.querySelector('.remove-player-btn');
+            if (removeBtn) {
+                removeBtn.addEventListener('click', function() {
+                    if (document.querySelectorAll('.player-input-group').length > 3) {
+                        inputGroup.remove();
+                    } else {
+                        alert('الحد الأدنى هو 3 لاعبين');
+                    }
+                });
+            }
+            
+            // إضافة مستمع حدث للإدخال
+            const input = inputGroup.querySelector('.player-input');
+            input.addEventListener('input', validatePlayerNames);
+        }
+
+        // التحقق من صحة أسماء اللاعبين
+        function validatePlayerNames() {
+            let allValid = true;
+            const playerInputs = document.querySelectorAll('.player-input');
+            
+            playerInputs.forEach(input => {
+                if (input.value.trim() === '') {
+                    allValid = false;
+                }
+            });
+            
+            elements.startGameBtn.disabled = !allValid;
+            return allValid;
+        }
+
+        // بدء اللعبة
+        function startGame() {
+            // جمع أسماء اللاعبين
+            gameData.players = [];
+            const playerInputs = document.querySelectorAll('.player-input');
+            
+            playerInputs.forEach(input => {
+                const name = input.value.trim();
+                if (name) {
+                    gameData.players.push(name);
+                }
+            });
+            
+            if (gameData.players.length < 3) {
+                alert('يجب إدخال 3 لاعبين على الأقل');
+                return;
+            }
+            
+            // إعادة تعيين بيانات اللعبة
+            gameData.currentQuestionIndex = 0;
+            gameData.currentPlayerIndex = 0;
+            gameData.votes = {};
+            
+            // الانتقال إلى شاشة عرض السؤال
+            showLoader();
+            setTimeout(() => {
+                showScreen('questionDisplayScreen');
+                loadQuestionForDisplay();
+                hideLoader();
+            }, 800);
+        }
+
+        // عرض سؤال للعرض فقط
+        function loadQuestionForDisplay() {
+            const questionIndex = gameData.currentQuestionIndex;
+            const question = gameData.shuffledQuestions[questionIndex];
+            
+            // تحديث عداد الأسئلة
+            elements.displayQuestionCounter.textContent = `السؤال ${questionIndex + 1} من ${gameData.shuffledQuestions.length}`;
+            elements.displayQuestionText.textContent = question;
+        }
+
+        // الانتقال من شاشة السؤال إلى شاشة التصويت
+        function goToVotingScreen() {
+            showLoader();
+            setTimeout(() => {
+                showScreen('votingScreen');
+                loadQuestionForVoting();
+                hideLoader();
+            }, 500);
+        }
+
+        // تحميل السؤال لشاشة التصويت
+        function loadQuestionForVoting() {
+            const questionIndex = gameData.currentQuestionIndex;
+            const question = gameData.shuffledQuestions[questionIndex];
+            
+            // تحديث نص السؤال في شاشة التصويت
+            elements.currentQuestionText.textContent = question;
+            
+            // إعادة تعيين التصويت
+            gameData.votes = {};
+            gameData.currentPlayerIndex = 0;
+            
+            // تحديث دور اللاعب الحالي
+            updatePlayerTurn();
+            
+            // إنشاء خيارات التصويت (مع استثناء اللاعب الحالي)
+            createVotingOptions();
+        }
+
+        // تحديث دور اللاعب الحالي
+        function updatePlayerTurn() {
+            if (gameData.currentPlayerIndex < gameData.players.length) {
+                const playerName = gameData.players[gameData.currentPlayerIndex];
+                elements.currentPlayerName.textContent = playerName;
+                elements.playerTurn.textContent = `دور ${playerName} للتصويت`;
+            }
+        }
+
+        // إنشاء خيارات التصويت (بدون اللاعب الحالي)
+        function createVotingOptions() {
+            elements.votingOptions.innerHTML = '';
+            
+            gameData.players.forEach((player, index) => {
+                // استثناء اللاعب الحالي من خيارات التصويت
+                if (index === gameData.currentPlayerIndex) {
+                    return;
+                }
+                
+                const option = document.createElement('div');
+                option.className = 'player-option';
+                option.dataset.playerIndex = index;
+                option.innerHTML = `<i class="fas fa-user-check"></i> ${player}`;
+                
+                option.addEventListener('click', function() {
+                    // إزالة التحديد من جميع الخيارات
+                    document.querySelectorAll('.player-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // تحديد الخيار الحالي
+                    this.classList.add('selected');
+                    
+                    // تمكين زر التصويت
+                    elements.voteBtn.disabled = false;
+                });
+                
+                elements.votingOptions.appendChild(option);
+            });
+        }
+
+        // معالجة التصويت
+        function processVote() {
+            const selectedOption = document.querySelector('.player-option.selected');
+            
+            if (!selectedOption) {
+                alert('يرجى اختيار لاعب للتصويت');
+                return;
+            }
+            
+            const playerIndex = gameData.currentPlayerIndex;
+            const votedPlayerIndex = parseInt(selectedOption.dataset.playerIndex);
+            const voterName = gameData.players[playerIndex];
+            const votedPlayerName = gameData.players[votedPlayerIndex];
+            
+            // تسجيل التصويت
+            if (!gameData.votes[votedPlayerName]) {
+                gameData.votes[votedPlayerName] = 0;
+            }
+            gameData.votes[votedPlayerName]++;
+            
+            // الانتقال إلى اللاعب التالي
+            gameData.currentPlayerIndex++;
+            
+            // التحقق إذا كان جميع اللاعبين قد صوتوا
+            if (gameData.currentPlayerIndex >= gameData.players.length) {
+                // عرض النتائج
+                showResults();
+            } else {
+                // تحديث دور اللاعب التالي
+                updatePlayerTurn();
+                
+                // إنشاء خيارات تصويت جديدة (بدون اللاعب الحالي)
+                createVotingOptions();
+                
+                // تعطيل زر التصويت
+                elements.voteBtn.disabled = true;
+                
+                // إظهار رسالة تأكيد
+                showVoteConfirmation(voterName, votedPlayerName);
+            }
+        }
+
+        // عرض تأكيد التصويت
+        function showVoteConfirmation(voterName, votedPlayerName) {
+            // إنشاء عنصر تأكيد مؤقت
+            const confirmation = document.createElement('div');
+            confirmation.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(45deg, var(--success-color), #34d399);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 100;
+                font-weight: bold;
+                animation: slideIn 0.3s ease;
+                font-size: 16px;
+            `;
+            confirmation.textContent = `شكرًا ${voterName}! تم تسجيل تصويتك`;
+            
+            document.body.appendChild(confirmation);
+            
+            // إزالة العنصر بعد 2 ثانية
+            setTimeout(() => {
+                confirmation.remove();
+            }, 2000);
+        }
+
+        // عرض النتائج
+        function showResults() {
+            // الانتقال إلى شاشة النتائج
+            showScreen('resultsScreen');
+            
+            // إنشاء قائمة النتائج
+            elements.resultsList.innerHTML = '';
+            
+            // تحويل الأصوات إلى مصفوفة للترتيب
+            const votesArray = Object.entries(gameData.votes);
+            
+            // إذا لم يكن هناك تصويت
+            if (votesArray.length === 0) {
+                const noVotesMsg = document.createElement('div');
+                noVotesMsg.className = 'result-item';
+                noVotesMsg.innerHTML = `
+                    <div class="player-name">
+                        <i class="fas fa-info-circle"></i> لم يتم التصويت بعد
+                    </div>
+                `;
+                elements.resultsList.appendChild(noVotesMsg);
+                return;
+            }
+            
+            // ترتيب النتائج تنازلياً حسب عدد الأصوات
+            votesArray.sort((a, b) => b[1] - a[1]);
+            
+            // العثور على أعلى عدد من الأصوات
+            const maxVotes = votesArray.length > 0 ? votesArray[0][1] : 0;
+            
+            // عرض النتائج
+            votesArray.forEach(([playerName, voteCount], index) => {
+                const resultItem = document.createElement('div');
+                resultItem.className = `result-item ${voteCount === maxVotes ? 'winner' : ''}`;
+                
+                resultItem.innerHTML = `
+                    <div class="player-name">
+                        <i class="fas fa-user-circle"></i> ${playerName}
+                    </div>
+                    <div class="votes-count">
+                        <i class="fas fa-star"></i> ${voteCount} صوت${voteCount > 1 ? 'ات' : ''}
+                    </div>
+                `;
+                
+                elements.resultsList.appendChild(resultItem);
+            });
+        }
+
+        // الانتقال إلى السؤال التالي
+        function nextQuestion() {
+            gameData.currentQuestionIndex++;
+            
+            if (gameData.currentQuestionIndex >= gameData.shuffledQuestions.length) {
+                // إذا انتهت جميع الأسئلة، إعادة تشغيل اللعبة
+                showLoader();
+                setTimeout(() => {
+                    gameData.currentQuestionIndex = 0;
+                    shuffleQuestions(); // إعادة خلط الأسئلة
+                    showScreen('nameInputScreen');
+                    hideLoader();
+                }, 800);
+            } else {
+                // الانتقال إلى السؤال التالي
+                showLoader();
+                setTimeout(() => {
+                    showScreen('questionDisplayScreen');
+                    loadQuestionForDisplay();
+                    hideLoader();
+                }, 800);
+            }
+        }
+
+        // تبديل الوضع الليلي/النهاري
+        function toggleTheme() {
+            const isNightMode = document.body.classList.contains('night-mode');
+            
+            if (isNightMode) {
+                document.body.classList.remove('night-mode');
+                document.body.classList.add('day-mode');
+                localStorage.setItem('theme', 'day-mode');
+                updateThemeIcon('day-mode');
+            } else {
+                document.body.classList.remove('day-mode');
+                document.body.classList.add('night-mode');
+                localStorage.setItem('theme', 'night-mode');
+                updateThemeIcon('night-mode');
+            }
+        }
+
+        // تحديث أيقونة الوضع
+        function updateThemeIcon(theme) {
+            const icon = elements.themeToggle.querySelector('i');
+            
+            if (theme === 'night-mode') {
+                icon.className = 'fas fa-sun';
+                elements.themeToggle.title = 'التبديل إلى الوضع النهاري';
+            } else {
+                icon.className = 'fas fa-moon';
+                elements.themeToggle.title = 'التبديل إلى الوضع الليلي';
+            }
+        }
+
+        // إظهار/إخفاء مؤشر التحميل
+        function showLoader() {
+            elements.loader.style.display = 'flex';
+        }
+
+        function hideLoader() {
+            elements.loader.style.display = 'none';
+        }
+
+        // تبديل الشاشات
+        function showScreen(screenId) {
+            // إخفاء جميع الشاشات
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // إظهار الشاشة المطلوبة
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // إضافة لاعب جديد
+            elements.addPlayerBtn.addEventListener('click', () => addPlayerInput());
+            
+            // بدء اللعبة
+            elements.startGameBtn.addEventListener('click', startGame);
+            
+            // الانتقال من شاشة السؤال إلى التصويت
+            elements.nextToVoteBtn.addEventListener('click', goToVotingScreen);
+            
+            // التصويت
+            elements.voteBtn.addEventListener('click', processVote);
+            
+            // السؤال التالي
+            elements.nextQuestionBtn.addEventListener('click', nextQuestion);
+            
+            // تبديل الوضع الليلي/النهاري
+            elements.themeToggle.addEventListener('click', toggleTheme);
+            
+            // فتح/إغلاق القائمة
+            elements.menuBtn.addEventListener('click', () => {
+                elements.menuOverlay.style.display = 'flex';
+            });
+            
+            elements.closeMenu.addEventListener('click', () => {
+                elements.menuOverlay.style.display = 'none';
+            });
+            
+            elements.menuOverlay.addEventListener('click', (e) => {
+                if (e.target === elements.menuOverlay) {
+                    elements.menuOverlay.style.display = 'none';
+                }
+            });
+            
+            // التحقق من صحة الأسماء عند تحميل الصفحة
+            validatePlayerNames();
+            
+            // إضافة تأثير للزر عند التمرير
+            window.addEventListener('scroll', () => {
+                const scrollPosition = window.scrollY;
+                const buttons = document.querySelectorAll('.start-btn, .next-to-vote-btn, .vote-btn, .next-btn');
+                
+                buttons.forEach(btn => {
+                    if (scrollPosition > 50) {
+                        btn.style.transform = 'translateY(0)';
+                    } else {
+                        btn.style.transform = '';
+                    }
+                });
+            });
+        }
+
+        // بدء اللعبة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
